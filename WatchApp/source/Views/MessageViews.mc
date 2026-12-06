@@ -20,6 +20,20 @@ function scaledY(value as Lang.Number, h as Lang.Number) as Lang.Number {
     return value * h / 176;
 }
 
+// One centered line that never runs into the cut corners at the bottom of the screen:
+// above y=146 (of 176) the full width is usable, below it the line gets narrower.
+function drawFittedLine(dc as Graphics.Dc, y as Lang.Number, font as Graphics.FontType, text as Lang.String) as Void {
+    var w = dc.getWidth();
+    var h = dc.getHeight();
+    var maxWidth = w - 16;
+    var cut = y - scaledY(146, h);
+    if (cut > 0) {
+        maxWidth -= cut * 2;
+    }
+    var fitted = Graphics.fitTextToArea(text, font, maxWidth, Graphics.getFontHeight(font), true);
+    dc.drawText(w / 2, y, font, fitted, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+}
+
 // MARK: Confirmation
 
 class ConfirmMessageView extends WatchUi.View {
@@ -47,11 +61,11 @@ class ConfirmMessageView extends WatchUi.View {
 
         // Message body.
         dc.drawLine(14, scaledY(66, h), w - 14, scaledY(66, h));
-        var body = Graphics.fitTextToArea(text, Graphics.FONT_SMALL, w - 24, scaledY(76, h), true);
-        dc.drawText(cx, scaledY(106, h), Graphics.FONT_SMALL, body, center);
-        dc.drawLine(14, scaledY(146, h), w - 14, scaledY(146, h));
+        var body = Graphics.fitTextToArea(text, Graphics.FONT_SMALL, w - 24, scaledY(70, h), true);
+        dc.drawText(cx, scaledY(102, h), Graphics.FONT_SMALL, body, center);
+        dc.drawLine(24, scaledY(140, h), w - 24, scaledY(140, h));
 
-        dc.drawText(cx, scaledY(160, h), Graphics.FONT_XTINY, loadIfResource(Rez.Strings.messageConfirmHint), center);
+        drawFittedLine(dc, scaledY(154, h), Graphics.FONT_XTINY, loadIfResource(Rez.Strings.messageConfirmHint));
     }
 }
 
@@ -147,8 +161,7 @@ class MessageStatusView extends WatchUi.View {
         var w = dc.getWidth();
         var h = dc.getHeight();
         var cx = w / 2;
-        var cy = scaledY(92, h);
-        var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        var cy = scaledY(76, h);
 
         var message;
         switch (state) {
@@ -170,7 +183,11 @@ class MessageStatusView extends WatchUi.View {
                 if (detail == null) {
                     detail = Rez.Strings.messageFailedHint;
                 }
-                dc.drawText(cx, scaledY(160, h), Graphics.FONT_XTINY, loadIfResource(detail), center);
+                // Up to two short lines, inside the narrowing bottom of the screen.
+                var detailText = Graphics.fitTextToArea(loadIfResource(detail), Graphics.FONT_XTINY, w - 24,
+                    Graphics.getFontHeight(Graphics.FONT_XTINY) * 2 + 6, true);
+                dc.drawText(cx, scaledY(148, h), Graphics.FONT_XTINY, detailText,
+                    Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
                 break;
             }
             default: {
@@ -179,7 +196,7 @@ class MessageStatusView extends WatchUi.View {
                 break;
             }
         }
-        dc.drawText(cx, scaledY(132, h), Graphics.FONT_MEDIUM, loadIfResource(message), center);
+        drawFittedLine(dc, scaledY(116, h), Graphics.FONT_MEDIUM, loadIfResource(message));
     }
 }
 

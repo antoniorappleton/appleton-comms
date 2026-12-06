@@ -129,8 +129,7 @@ class LocationView extends WatchUi.View {
         var w = dc.getWidth();
         var h = dc.getHeight();
         var cx = w / 2;
-        var cy = scaledY(92, h);
-        var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        var cy = scaledY(80, h);
 
         // Map pin.
         dc.setPenWidth(4);
@@ -140,11 +139,11 @@ class LocationView extends WatchUi.View {
         dc.setPenWidth(1);
 
         if (failed) {
-            dc.drawText(cx, scaledY(132, h), Graphics.FONT_MEDIUM, loadIfResource(Rez.Strings.locationFailed), center);
-            dc.drawText(cx, scaledY(160, h), Graphics.FONT_XTINY, loadIfResource(Rez.Strings.locationFailedHint), center);
+            drawFittedLine(dc, scaledY(124, h), Graphics.FONT_MEDIUM, loadIfResource(Rez.Strings.locationFailed));
+            drawFittedLine(dc, scaledY(150, h), Graphics.FONT_XTINY, loadIfResource(Rez.Strings.locationFailedHint));
         } else {
-            dc.drawText(cx, scaledY(132, h), Graphics.FONT_SMALL, loadIfResource(Rez.Strings.locationSearching), center);
-            dc.drawText(cx, scaledY(160, h), Graphics.FONT_XTINY, loadIfResource(Rez.Strings.locationSearchingHint), center);
+            drawFittedLine(dc, scaledY(124, h), Graphics.FONT_SMALL, loadIfResource(Rez.Strings.locationSearching));
+            drawFittedLine(dc, scaledY(150, h), Graphics.FONT_XTINY, loadIfResource(Rez.Strings.locationSearchingHint));
         }
     }
 }

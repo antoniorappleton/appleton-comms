@@ -2,47 +2,47 @@
     <string id="listAppName" scope="glance">Appleton Comms</string>
 
     <string id="mainMenuItemTitleFormat">• $1$</string>
-    <string id="menuSettings">Settings</string>
-    <string id="menuAbout">About</string>
+    <string id="menuSettings">Opções</string>
+    <string id="menuAbout">Sobre</string>
 
-    <string id="toggleRinging">Ringing</string>
-    <string id="togglePhoneNumbers">Phone Numbers</string>
-    <string id="toggleFasterCalls">Faster Calls</string>
-    <string id="toggleEagerSync">Eager Sync</string>
+    <string id="toggleRinging">Ao tocar</string>
+    <string id="togglePhoneNumbers">Ver números</string>
+    <string id="toggleFasterCalls">Chamadas rápidas</string>
+    <string id="toggleEagerSync">Sincronizar sempre</string>
 
-    <string id="uiOn">On</string>
-    <string id="uiOff">Off</string>
-    <string id="uiOnNotReady">On (Not ready)</string>
+    <string id="uiOn">Sim</string>
+    <string id="uiOff">Não</string>
+    <string id="uiOnNotReady">Sim (indisponível)</string>
 
-    <string id="modeVibrationAlert">Vibration/Alert</string>
-    <string id="modeNotification">Notification</string>
-    <string id="modeAlert">Alert</string>
+    <string id="modeVibrationAlert">Vibrar/Alerta</string>
+    <string id="modeNotification">Notificação</string>
+    <string id="modeAlert">Alerta</string>
 
-    <string id="contacts">Contacts</string>
+    <string id="contacts">Contactos</string>
 
-    <string id="glanceNotConnected" scope="glance">Not Connected</string>
-    <string id="glanceNoCompanion" scope="glance">No Companion</string>
-    <string id="glanceUpdateCompanion" scope="glance">Update Companion</string>
-    <string id="glanceIncomingCall" scope="glance">Incoming Call</string>
-    <string id="glanceInProgress" scope="glance">In Progress</string>
-    <string id="glanceMissedCalls" scope="glance">Missed Calls</string>
-    <string id="glanceContacts" scope="glance">Contacts</string>
-    <string id="glanceNoCallControl" scope="glance">No Call Control</string>
-    <string id="glanceNotReady" scope="glance">Not Ready</string>
-    <string id="glanceIdle" scope="glance">Idle</string>
+    <string id="glanceNotConnected" scope="glance">Sem ligação</string>
+    <string id="glanceNoCompanion" scope="glance">Instalar app</string>
+    <string id="glanceUpdateCompanion" scope="glance">Atualizar app</string>
+    <string id="glanceIncomingCall" scope="glance">A receber chamada</string>
+    <string id="glanceInProgress" scope="glance">Em chamada</string>
+    <string id="glanceMissedCalls" scope="glance">Não atendidas</string>
+    <string id="glanceContacts" scope="glance">Contactos</string>
+    <string id="glanceNoCallControl" scope="glance">Sem controlo</string>
+    <string id="glanceNotReady" scope="glance">Indisponível</string>
+    <string id="glanceIdle" scope="glance">Pronto</string>
 
-    <string id="callCalling">Calling</string>
-    <string id="callCommunicationFailed">Communication&#10;Failed</string>
+    <string id="callCalling">A ligar</string>
+    <string id="callCommunicationFailed">Falha de&#10;comunicação</string>
     <string
-        id="callPhoneNotConnected">Phone&#10;Not Connected</string>
-    <string id="callNoConnection">No Connection</string>
+        id="callPhoneNotConnected">Telemóvel&#10;sem ligação</string>
+    <string id="callNoConnection">Sem ligação</string>
 
-    <string id="callAnswering">Answering</string>
-    <string id="callHangingUp">Hanging Up</string>
-    <string id="callDeclining">Declining</string>
+    <string id="callAnswering">A atender</string>
+    <string id="callHangingUp">A desligar</string>
+    <string id="callDeclining">A rejeitar</string>
 
-    <string id="recentsNoRecents">No Recents</string>
-    <string id="recentsPrivateNumber">Private Number</string>
+    <string id="recentsNoRecents">Sem chamadas</string>
+    <string id="recentsPrivateNumber">Número privado</string>
     <string id="recentsTypeNewMissedIndicator">!</string>
     <string id="recentsTypeIncomingIndicator">&gt;</string>
     <string id="recentsTypeOutgoingIndicator">&lt;</string>
@@ -57,21 +57,21 @@
     <string id="durationMinutesFormat">$1$m</string>
     <string id="durationSecondsFormat">$1$s</string>
 
-    <string id="phonesNotSelected">Not Selected</string>
+    <string id="phonesNotSelected">Sem favoritos</string>
 
-    <string id="aboutWatchApp">Watch App</string>
-    <string id="aboutInstall">Install</string>
-    <string id="aboutCompanionApp">Companion App</string>
+    <string id="aboutWatchApp">App do relógio</string>
+    <string id="aboutInstall">Instalar</string>
+    <string id="aboutCompanionApp">App do telemóvel</string>
 
-    <string id="installActionRequired">Action Required</string>
-    <string id="installUpdateRequired">Update Required</string>
-    <string id="installInstallCompanion">Install Companion</string>
-    <string id="installVersionOrLater">v$1$ or later</string>
+    <string id="installActionRequired">Ação necessária</string>
+    <string id="installUpdateRequired">Atualização necessária</string>
+    <string id="installInstallCompanion">Instalar app no telemóvel</string>
+    <string id="installVersionOrLater">v$1$ ou superior</string>
 
-    <string id="accessGivePermissions">Give Permissions:</string>
-    <string id="accessReadFailed">Read Failed:</string>
-    <string id="accessNotEnabled">Not Enabled:</string>
-    <string id="accessUnknownIssue">Unknown Issue:</string>
+    <string id="accessGivePermissions">Dar permissões:</string>
+    <string id="accessReadFailed">Falha a ler:</string>
+    <string id="accessNotEnabled">Desativado:</string>
+    <string id="accessUnknownIssue">Problema:</string>
 
     <string id="readinessCallControl">Call control</string>
     <string id="readinessOutgoingCalls">Outgoing calls</string>
@@ -82,25 +82,26 @@
     <string id="actionWriteMessage">Escrever mensagem</string>
     <string id="noQuickMessages">Sem mensagens</string>
     <string id="noQuickMessagesHint">Definir no telemóvel</string>
-    <string id="messageConfirmFormat">Enviar a $1$?</string>
-    <string id="messageConfirmHint">GPS enviar  BACK cancelar</string>
+    <string id="messageConfirmFormat">Para $1$</string>
+    <string id="messageConfirmHint">GPS para enviar</string>
     <string id="messageSending">A enviar...</string>
     <string id="messageSent">SMS enviada</string>
     <string id="messageFailed">Falha no envio</string>
     <string id="messageFailedHint">BACK para voltar</string>
-    <string id="smsErrorNoConnection">Telemóvel inacessível</string>
-    <string id="smsErrorPhone">Erro no telemóvel</string>
+    <string id="smsErrorNoConnection">Sem ligação</string>
+    <string id="smsErrorPhone">Erro telemóvel</string>
     <string id="smsErrorNoService">Sem rede móvel</string>
     <string id="smsErrorDisabled">SMS desligadas</string>
-    <string id="smsErrorPermission">Sem permissão SMS</string>
-    <string id="smsErrorNumber">Número não permitido</string>
+    <string id="smsErrorPermission">Sem permissão</string>
+    <string id="smsErrorNumber">Número bloqueado</string>
     <string id="smsErrorRate">Demasiadas SMS</string>
-    <string id="smsErrorTooLong">Texto muito longo</string>
-    <string id="smsErrorQuickChanged">Mensagens alteradas</string>
+    <string id="smsErrorTooLong">Texto longo</string>
+    <string id="smsErrorQuickChanged">Lista alterada</string>
     <string id="actionSendLocation">Enviar localização</string>
+    <string id="actionRepeat">Repetir</string>
     <string id="locationMessagePrefix">Estou aqui:</string>
     <string id="locationSearching">A obter GPS...</string>
-    <string id="locationSearchingHint">Ao ar livre é mais rápido</string>
+    <string id="locationSearchingHint">Céu aberto ajuda</string>
     <string id="locationFailed">Sem sinal GPS</string>
     <string id="locationFailedHint">BACK para voltar</string>
     <string id="searchContacts">Pesquisar</string>
@@ -114,43 +115,43 @@
     <string id="readinessFormatNotPermitted">Sem permissão:&#10;$1$</string>
     <string id="readinessFormatNotReady">Indisponível:&#10;$1$</string>
     <string id="readinessFormatNotReadyUnknown">Indisponível?&#10;$1$</string>
-    <string id="widgetMissedCall">Missed Call</string>
-    <string id="widgetContactsCountFormat">Contacts: $1$</string>
-    <string id="widgetNoHeadset">(No Headset)</string>
+    <string id="widgetMissedCall">Não atendida</string>
+    <string id="widgetContactsCountFormat">Contactos: $1$</string>
+    <string id="widgetNoHeadset">(Sem auricular)</string>
     <string id="connectionStatusDisconnected">@</string>
-    <string id="openMeNotificationIncomingCall" scope="background">Incoming Call</string>
-    <string id="openMeNotificationLaunch" scope="background">Launch</string>
-    <string id="openMeUnknownNumber" scope="background">Unknown number</string>
-    <string id="openMeIncomingCall" scope="background">Incoming call</string>
-    <string id="openAppWakeMessage" scope="background">Open app</string>
+    <string id="openMeNotificationIncomingCall" scope="background">Chamada recebida</string>
+    <string id="openMeNotificationLaunch" scope="background">Abrir</string>
+    <string id="openMeUnknownNumber" scope="background">Número desconhecido</string>
+    <string id="openMeIncomingCall" scope="background">Chamada recebida</string>
+    <string id="openAppWakeMessage" scope="background">Abrir app</string>
 
-    <string id="callPromptAnswer">Answer</string>
-    <string id="callPromptDecline">Decline</string>
-    <string id="callPromptIgnore">Ignore</string>
-    <string id="callPromptHangUp">Hang Up</string>
+    <string id="callPromptAnswer">Atender</string>
+    <string id="callPromptDecline">Rejeitar</string>
+    <string id="callPromptIgnore">Ignorar</string>
+    <string id="callPromptHangUp">Desligar</string>
     <string id="callPromptVolumePercentFormat">$1$%</string>
     <string id="callPromptVolume">Volume</string>
-    <string id="callPromptMute">Mute</string>
-    <string id="callPromptUnmute">Unmute</string>
+    <string id="callPromptMute">Silenciar</string>
+    <string id="callPromptUnmute">Ativar som</string>
 
-    <string id="audioDeviceHeadset">Headset</string>
-    <string id="audioDeviceSpeaker">Speaker</string>
-    <string id="audioDevicePhone">Phone</string>
-    <string id="audioDeviceWired">Wired</string>
-    <string id="audioDeviceUnknownFormat">Unknown ($1$)</string>
+    <string id="audioDeviceHeadset">Auricular</string>
+    <string id="audioDeviceSpeaker">Altifalante</string>
+    <string id="audioDevicePhone">Telemóvel</string>
+    <string id="audioDeviceWired">Com fio</string>
+    <string id="audioDeviceUnknownFormat">Desconhecido ($1$)</string>
 
-    <string id="audioDeviceAbbrevHeadset">HSET</string>
-    <string id="audioDeviceAbbrevSpeaker">SPKR</string>
-    <string id="audioDeviceAbbrevPhone">PHNE</string>
-    <string id="audioDeviceAbbrevWired">WHST</string>
+    <string id="audioDeviceAbbrevHeadset">AUR</string>
+    <string id="audioDeviceAbbrevSpeaker">ALT</string>
+    <string id="audioDeviceAbbrevPhone">TLM</string>
+    <string id="audioDeviceAbbrevWired">FIO</string>
 
     <string id="headsetStatusMarker" scope="glance">#</string>
-    <string id="headsetNoHeadset" scope="glance">No Headset</string>
+    <string id="headsetNoHeadset" scope="glance">Sem auricular</string>
 
     <string id="toastPing">Ping</string>
-    <string id="toastBroadcastingOff">Broadcasting Off</string>
-    <string id="toastStorageErased">Storage Erased</string>
-    <string id="toastOpeningCompanion">Sent notification&#10;to your phone</string>
+    <string id="toastBroadcastingOff">Difusão desligada</string>
+    <string id="toastStorageErased">Dados apagados</string>
+    <string id="toastOpeningCompanion">Notificação enviada&#10;para o telemóvel</string>
 
     <string id="menuDebug">Debug</string>
     <string id="debugKeyVersion">v</string>
@@ -169,5 +170,5 @@
     <string id="debugKeyFirmwareVersion">firmwareVersion</string>
     <string id="debugKeyMonkeyVersion">monkeyVersion</string>
 
-    <string id="menuRecents">Recents</string>
+    <string id="menuRecents">Recentes</string>
 </resources>

@@ -87,6 +87,15 @@ function sendMessage(phone as Phone, text as Lang.String, quickIndex as Lang.Num
         return;
     }
     if (debug) { _3(L_MESSAGING, "send", number); }
+    // Remember it for "Repetir" (not a location: it would be stale) and for the quick messages order.
+    var action = currentAction;
+    currentAction = null;
+    if (action != null) {
+        rememberContact(number, action, action == ContactAction_location ? null : text);
+    }
+    if (quickIndex != null) {
+        countQuickMessage(text);
+    }
     var msg = {
         cmdK => Cmd_sendSms,
         SmsArgsK_number => number,
@@ -191,13 +200,116 @@ class SendMessageListener extends Communications.ConnectionListener {
 
 // MARK: Contact actions
 
+// What was last done with each contact, so the actions menu can offer it first:
+// number -> [action, last message text or null].
+const ContactMemory_valueKey = "msgC";
+const contactMemoryMaxCount = 30;
+// How often each quick message was sent: display text -> count.
+const QuickUsage_valueKey = "msgQ";
+
+const ContactAction_call = 0;
+const ContactAction_quick = 1;
+const ContactAction_write = 2;
+const ContactAction_location = 3;
+const ContactAction_repeat = 4;
+
+// The action chosen in the open contact actions menu (null: the message did not start there).
+var currentAction as Lang.Number or Null = null;
+
+function loadStoredDictionary(key as Lang.String) as Lang.Dictionary {
+    var stored = Storage.getValue(key);
+    if (stored instanceof Lang.Dictionary) {
+        return stored as Lang.Dictionary;
+    }
+    return {} as Lang.Dictionary;
+}
+
+// [action, text] remembered for [number], or null.
+function contactMemory(number as Lang.String or Null) as Lang.Array or Null {
+    if (number == null) {
+        return null;
+    }
+    var entry = loadStoredDictionary(ContactMemory_valueKey)[number];
+    if (entry instanceof Lang.Array && (entry as Lang.Array).size() == 2) {
+        return entry as Lang.Array;
+    }
+    return null;
+}
+
+// Remembers [action] for [number]; [text] replaces the last message unless it is null.
+function rememberContact(number as Lang.String or Null, action as Lang.Number, text as Lang.String or Null) as Void {
+    if (number == null) {
+        return;
+    }
+    var memory = loadStoredDictionary(ContactMemory_valueKey);
+    var old = contactMemory(number);
+    if (text == null && old != null) {
+        text = old[1] as Lang.String or Null;
+    }
+    if (old == null && memory.size() >= contactMemoryMaxCount) {
+        memory.remove(memory.keys()[0]);
+    }
+    memory[number] = [action, text];
+    Storage.setValue(ContactMemory_valueKey, memory as Storage.ValueType);
+}
+
+// Counts a sent quick message; entries of messages no longer in the list are dropped.
+function countQuickMessage(text as Lang.String) as Void {
+    var usage = loadStoredDictionary(QuickUsage_valueKey);
+    var messages = quickMessages();
+    var counts = {} as Lang.Dictionary;
+    for (var i = 0; i < messages.size(); i++) {
+        var count = usage[messages[i]];
+        if (count instanceof Lang.Number) {
+            counts[messages[i]] = count;
+        }
+    }
+    var current = counts[text];
+    counts[text] = (current instanceof Lang.Number ? current as Lang.Number : 0) + 1;
+    Storage.setValue(QuickUsage_valueKey, counts as Storage.ValueType);
+}
+
+// Indexes of [messages], most sent first (ties keep the phone's order).
+function quickMessagesOrder(messages as Lang.Array<Lang.String>) as Lang.Array<Lang.Number> {
+    var usage = loadStoredDictionary(QuickUsage_valueKey);
+    var order = [] as Lang.Array<Lang.Number>;
+    var counts = [] as Lang.Array<Lang.Number>;
+    for (var i = 0; i < messages.size(); i++) {
+        var count = usage[messages[i]];
+        var c = count instanceof Lang.Number ? count as Lang.Number : 0;
+        var at = order.size();
+        while (at > 0 && counts[at - 1] < c) {
+            at--;
+        }
+        order = order.slice(0, at).addAll([i]).addAll(order.slice(at, null));
+        counts = counts.slice(0, at).addAll([c]).addAll(counts.slice(at, null));
+    }
+    return order;
+}
+
 class ContactActionsView extends WatchUi.Menu2 {
     function initialize(phone as Phone) {
         Menu2.initialize({ :title => getPhoneName(phone) });
+        var memory = contactMemory(getPhoneNumber(phone));
+        var lastText = memory != null ? memory[1] as Lang.String or Null : null;
+        var offset = 0;
+        if (lastText != null) {
+            addItem(new WatchUi.MenuItem(Rez.Strings.actionRepeat, lastText, :repeat, null));
+            offset = 1;
+        }
         addItem(new WatchUi.MenuItem(Rez.Strings.actionCall, getPhoneNumber(phone), :call, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.actionQuickMessage, null, :quick, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.actionWriteMessage, null, :write, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.actionSendLocation, null, :location, null));
+        // Start on the action last used with this contact.
+        if (memory != null) {
+            var action = memory[0];
+            if (action == ContactAction_repeat) {
+                setFocus(lastText != null ? 0 : offset + ContactAction_quick);
+            } else if (action instanceof Lang.Number && action >= 0 && action <= ContactAction_location) {
+                setFocus(offset + (action as Lang.Number));
+            }
+        }
     }
 }
 
@@ -211,7 +323,9 @@ class ContactActionsDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId();
+        var number = getPhoneNumber(phone);
         if (id == :call) {
+            rememberContact(number, ContactAction_call, null);
             // Leave the actions so that the call returns to the list it was started from.
             VT.popView(WatchUi.SLIDE_IMMEDIATE);
             Req.scheduleCall(phone);
@@ -220,8 +334,21 @@ class ContactActionsDelegate extends WatchUi.Menu2InputDelegate {
         if (!preflightMessages()) {
             return;
         }
-        if (id == :quick) {
-            VT.pushView(V_quickMessages, new QuickMessagesView(), new QuickMessagesDelegate(phone), WatchUi.SLIDE_LEFT);
+        currentAction = id == :repeat ? ContactAction_repeat
+            : id == :quick ? ContactAction_quick
+            : id == :write ? ContactAction_write
+            : ContactAction_location;
+        if (id == :repeat) {
+            var memory = contactMemory(number);
+            var text = memory != null ? memory[1] as Lang.String or Null : null;
+            if (text == null) {
+                return;
+            }
+            // A quick message still in the list goes as one, so the phone adds its emojis back.
+            var quickIndex = quickMessages().indexOf(text);
+            confirmAndSend(phone, text, quickIndex >= 0 ? quickIndex : null);
+        } else if (id == :quick) {
+            VT.pushView(V_quickMessages, new QuickMessagesView(phone), new QuickMessagesDelegate(phone), WatchUi.SLIDE_LEFT);
         } else if (id == :write) {
             var keyboard = new KeyboardView(phone);
             VT.pushView(V_keyboard, keyboard, new KeyboardDelegate(keyboard), WatchUi.SLIDE_LEFT);
@@ -238,15 +365,18 @@ class ContactActionsDelegate extends WatchUi.Menu2InputDelegate {
 // MARK: Quick messages
 
 class QuickMessagesView extends WatchUi.Menu2 {
-    function initialize() {
-        Menu2.initialize({ :title => Rez.Strings.actionQuickMessage });
+    // The title says who gets the message (and "Mensagem rápida" did not fit beside the sub-window).
+    function initialize(phone as Phone) {
+        Menu2.initialize({ :title => getPhoneName(phone) });
         var messages = quickMessages();
         if (messages.size() == 0) {
             addItem(new WatchUi.MenuItem(Rez.Strings.noQuickMessages, Rez.Strings.noQuickMessagesHint, :none, null));
             return;
         }
-        for (var i = 0; i < messages.size(); i++) {
-            addItem(new WatchUi.MenuItem(messages[i], null, i, null));
+        // Most sent first; the item id stays the phone's index.
+        var order = quickMessagesOrder(messages);
+        for (var i = 0; i < order.size(); i++) {
+            addItem(new WatchUi.MenuItem(messages[order[i]], null, order[i], null));
         }
     }
 }

@@ -518,7 +518,7 @@ class KeyboardView extends WatchUi.View {
         if (mode == MODE_DISCARD) {
             dc.drawText(cx, y(80, h), Graphics.FONT_SMALL, "Descartar texto?", center);
             dc.drawText(cx, y(112, h), Graphics.FONT_XTINY, "GPS = Sim", center);
-            dc.drawText(cx, y(134, h), Graphics.FONT_XTINY, "BACK = Nao", center);
+            dc.drawText(cx, y(134, h), Graphics.FONT_XTINY, "BACK = Não", center);
             return;
         }
 
