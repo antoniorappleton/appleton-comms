@@ -23,6 +23,8 @@ version appears only in the names of the exported files
 - A message (or a call) is sent first; the contact memory and the quick
   message counts are written after it, and a full watch storage no longer
   stops either of them.
+- The words learned by the keyboard and its key counts, written when a
+  message is sent, can no longer stop it either.
 - The contact memory drops the contact used longest ago, not an arbitrary one.
 - The same contact in two number formats ("+351 912 ..." in favourites,
   "912..." in recents) is one contact for "Repetir". Entries from 1.5.0 still
