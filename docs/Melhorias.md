@@ -95,3 +95,54 @@ prioridade. Os pormenores de cada versão estão no [CHANGELOG](../CHANGELOG.md)
   mensagens rápidas e a informação da app do telemóvel. Abrir a app em
   `Settings > Glance Launch Mode`, depois DOWN e GPS.
 - **No relógio:** ficheiros de instalação em `Desktop/Garmin/Releases/AppletonComms/`.
+
+## Avaliação de 2026-12-16
+
+Revisão de tudo o que está acima, mais o que ainda não estava escrito.
+
+### Estado da lista
+
+Nenhum dos 14 pontos foi feito desde 06/12. Os 3 primeiros foram confirmados no
+código: `sendMessage` (`WatchApp/source/BusinessLogic/Messaging.mc:93-98`) ainda
+grava antes de enviar, e a memória ainda remove `keys()[0]` (linha 250). Os testes
+no relógio (1.5.0 e gestos do teclado) também continuam por fazer.
+
+### Ordem recomendada
+
+1. **Versão 1.5.1, só correções (≈1 h):** pontos 1, 2, 3 e 4. Não mexem no ecrã, e
+   os testes unitários que já existem cobrem a memória dos contactos. O ponto 2
+   (exportar em `prod`) tem de ser feito antes da próxima submissão à loja, seja qual for.
+2. **Testar no relógio** a 1.5.1 junto com os testes da 1.5.0 que faltam. Só depois
+   mexer no rodapé do teclado (ponto 6), porque ele depende dessa medição.
+3. **Ponto 7 (Android em português).** É o que mais melhora o uso diário, porque o
+   resto já está em português. Também é a altura de fazer o ponto 5 (nomes das opções).
+4. Arrumar o projeto (pontos 12, 13 e 14). O 14 é o mais urgente: sem a chave
+   não há mais atualizações da APK. Leva 5 minutos.
+
+### Pontos novos
+
+15. **Responder a SMS recebidas.** Hoje a app envia SMS, mas não deixa responder a
+    uma SMS que chegou. O relógio mostra a notificação, mas a resposta rápida da
+    Garmin no Android é limitada. A app do telemóvel podia mandar ao relógio o
+    remetente da última SMS recebida, e o menu ganhava "Responder a <nome>". Precisa
+    de `RECEIVE_SMS`, que é mais uma permissão sensível. Avaliar se compensa.
+16. **Google Play fica fora de questão com estas permissões.** `SEND_SMS`,
+    `READ_CALL_LOG` e `CALL_PHONE` só são aceites no Play para apps que são o
+    marcador ou a app de SMS por omissão. A distribuição continua por APK assinada.
+    A descrição da loja Connect IQ deve explicar onde se obtém a APK e porquê.
+17. **Aviso quando a app do telemóvel está desatualizada.** O relógio já recebe a
+    informação da app do telemóvel. Se a versão for anterior à 1.3.0, o resultado
+    real da SMS não chega. Mostrar "Atualize a app do telemóvel" em vez de esperar
+    os ~30 s da falha.
+18. **SMS de emergência com localização.** Um atalho no glance (ou o primeiro item
+    do menu) que envia a posição a um contacto fixo, com 2 cliques no total. Junta
+    os pontos 1.2.0 e 1.5.0 ("Repetir"). Combina com o Socorro Perto, mas as duas
+    apps não podem chamar-se uma à outra no Connect IQ, por isso tem de ficar aqui.
+19. **Ramo de trabalho.** O `appleton-comms-messages` e o `main` estão iguais. O
+    `upstream` (Handsfree) não tem nada novo desde 16/09. Pode trabalhar-se só no
+    `main` e apagar também este ramo, quando já não for preciso.
+
+### Dúvidas em aberto
+
+- A 1.5.0 já foi aprovada na loja e instalada no relógio?
+- Há interesse em responder a SMS (ponto 15), mesmo com mais uma permissão?
