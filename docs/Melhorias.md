@@ -189,3 +189,19 @@ para instalar por cabo).
 
 **Falta no relógio:** os testes da 1.5.0 que ainda faltavam, mais "Repetir" a partir dos
 recentes de um contacto que está nos favoritos. Depois, a tag `v1.5.1`.
+
+### 2026-12-16: chave .jks fora do repositório local
+
+**Decidido:** apagar o ponto de restauro local que continha a chave `.jks` e guardá-la no PC.
+
+**Feito:**
+- Verifiquei que o `.jks` do ponto de restauro era o mesmo que o da app (sha256 `0b2c1ddc…`).
+- Cópias de segurança em `Desktop/Garmin/Chaves-backup/`: `AppletonComms/` (`.jks` e
+  `keystore.properties`), `Garmin-Desktop/` e `Garmin-OneDrive/` (chaves de programador),
+  com um `LEIA-ME.txt`.
+- Ref apagada (`git update-ref -d refs/agents/…/checkpoints/turn/0`), depois `reflog expire`
+  e `gc --prune=now`. O objeto já não existe no repositório. Nunca tinha sido enviado.
+
+**Recomendado:** copiar `Chaves-backup` para fora do PC (pen ou cofre de palavras-passe).
+Sem a `.jks` não há atualizações da app Android; sem a `developer_key` não há atualizações
+na loja Connect IQ.
