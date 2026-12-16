@@ -361,8 +361,8 @@ class KeyboardView extends WatchUi.View {
     private function saveMetric(charCount as Lang.Number) as Void {
         var totalPresses = Storage.getValue(KeyboardPresses_valueKey) as Lang.Number or Null;
         var totalChars = Storage.getValue(KeyboardChars_valueKey) as Lang.Number or Null;
-        Storage.setValue(KeyboardPresses_valueKey, (totalPresses == null ? 0 : totalPresses) + presses - savedPresses);
-        Storage.setValue(KeyboardChars_valueKey, (totalChars == null ? 0 : totalChars) + charCount - savedChars);
+        storeMemory(KeyboardPresses_valueKey, (totalPresses == null ? 0 : totalPresses) + presses - savedPresses);
+        storeMemory(KeyboardChars_valueKey, (totalChars == null ? 0 : totalChars) + charCount - savedChars);
         savedPresses = presses;
         savedChars = charCount;
     }

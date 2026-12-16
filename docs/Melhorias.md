@@ -205,3 +205,18 @@ recentes de um contacto que está nos favoritos. Depois, a tag `v1.5.1`.
 **Recomendado:** copiar `Chaves-backup` para fora do PC (pen ou cofre de palavras-passe).
 Sem a `.jks` não há atualizações da app Android; sem a `developer_key` não há atualizações
 na loja Connect IQ.
+
+### 2026-12-16 (revisão): faltava proteger o teclado
+
+**Encontrado na revisão:** ao carregar em enviar no teclado, a app grava as palavras
+aprendidas (`recordWords`) e a contagem de teclas (`saveMetric`) *antes* de enviar. Estas
+eram as gravações maiores (até `wordHistoryMaxCount` palavras e pares) e ainda usavam
+`Storage.setValue` sem proteção: com a memória cheia, a SMS não saía. O ponto 1 só tinha
+tratado a memória dos contactos e das mensagens rápidas.
+
+**Feito:** as 4 gravações passam por `storeMemory` (`try/catch`). 10/10 testes no simulador.
+`.iq` e `.prg` da 1.5.1 gerados outra vez em `Desktop/Garmin/Releases/AppletonComms/v1.5.1/`.
+
+**Fica por fazer (baixa prioridade):** as restantes gravações (`CallState`, `HitsCount`,
+`OptimisticCallStates`, `TemporalBroadcasting`, contadores de mensagens) continuam sem
+`try/catch`. São valores pequenos que se reescrevem, com pouco risco de encher a memória.

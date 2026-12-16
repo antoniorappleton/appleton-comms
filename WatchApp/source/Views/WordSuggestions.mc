@@ -260,8 +260,9 @@ function recordWords(message as Lang.String) as Void {
     }
     trimWordStore(history);
     trimWordStore(pairs);
-    Storage.setValue(WordHistory_valueKey, history as Lang.Dictionary<Application.Storage.KeyType, Application.Storage.ValueType>);
-    Storage.setValue(WordPairs_valueKey, pairs as Lang.Dictionary<Application.Storage.KeyType, Application.Storage.ValueType>);
+    // Never stops the message that follows (see storeMemory).
+    storeMemory(WordHistory_valueKey, history as Lang.Dictionary<Application.Storage.KeyType, Application.Storage.ValueType>);
+    storeMemory(WordPairs_valueKey, pairs as Lang.Dictionary<Application.Storage.KeyType, Application.Storage.ValueType>);
 }
 
 }
