@@ -29,23 +29,23 @@ prioridade. Os pormenores de cada versão estão no [CHANGELOG](../CHANGELOG.md)
 
 ### Prioridade alta (correções)
 
-1. **Gravar a memória só depois de enviar.** Hoje a app grava a memória do
+1. **[feito 1.5.1] Gravar a memória só depois de enviar.** Hoje a app grava a memória do
    contacto e a contagem das mensagens rápidas *antes* de enviar a SMS. Se essa
    gravação falhar (por exemplo, com o Storage cheio), a SMS não é enviada.
    Correção: enviar primeiro e gravar depois, protegido com `try/catch`
    (`sendMessage` em `Messaging.mc`).
-2. **Exportar o `.iq` da loja em modo "prod".** O `.iq` é exportado com
+2. **[feito 1.5.1] Exportar o `.iq` da loja em modo "prod".** O `.iq` é exportado com
    `jungle/versioning/local.jungle`. Com ele ficam ativos alguns logs
    (`testDebug = true`) e as funções auxiliares dos testes. Correção: usar
    `jungle/versioning/prod.jungle` no export. Isto já afetava as versões anteriores.
 
 ### Prioridade média
 
-3. **O limite de 30 contactos apaga um ao acaso.** A memória dos contactos remove
+3. **[feito 1.5.1] O limite de 30 contactos apaga um ao acaso.** A memória dos contactos remove
    `keys()[0]` quando passa de 30. Num dicionário essa ordem é arbitrária, por isso
    pode sair o contacto mais usado. Correção: guardar a ordem de uso e remover o
    mais antigo.
-4. **O mesmo contacto com dois formatos de número.** A memória usa o número tal
+4. **[feito 1.5.1] O mesmo contacto com dois formatos de número.** A memória usa o número tal
    como aparece ("+351 912…" nos favoritos, "912…" nos recentes). O "Repetir"
    pode não passar de uma lista para a outra. Correção: comparar os últimos 9
    dígitos. Ainda por confirmar no relógio.
@@ -75,7 +75,7 @@ prioridade. Os pormenores de cada versão estão no [CHANGELOG](../CHANGELOG.md)
 
 ### Organização do projeto
 
-12. **Guardar os scripts de teste no repositório.** O build para o Instinct 3
+12. **[feito 1.5.1] Guardar os scripts de teste no repositório.** O build para o Instinct 3
     (árvore `l/` com as alterações locais por cima) e os scripts que controlam o
     simulador (cliques nos botões, capturas de ecrã, fechar a janela "no data
     connection") estão só numa pasta temporária. Devem ir para `WatchApp/Scripts/`.
@@ -146,3 +146,46 @@ no relógio (1.5.0 e gestos do teclado) também continuam por fazer.
 
 - A 1.5.0 já foi aprovada na loja e instalada no relógio?
 - Há interesse em responder a SMS (ponto 15), mesmo com mais uma permissão?
+
+## 2026-12-16: 1.5.1 (segurança do relógio e dos dados)
+
+**Pedido:** fazer as melhorias com cuidado sobretudo com a segurança do relógio e dos dados.
+
+**Verificado:**
+- O `keystore.properties` (palavra-passe da chave Android) nunca foi para o git.
+- A chave `appleton-comms-release.jks` **está** num commit local: um ponto de restauro de
+  uma sessão de agente de 04/12 (`refs/agents/a6076172…/checkpoints/turn/0`, commit
+  d6a71980). Não está no GitHub: o `ls-remote` só mostra `main`, o
+  `appleton-comms-messages` e as tags, e o `push` normal não envia `refs/agents`. Mas um
+  `git push --mirror` publicava-a, e o repositório é público. **Por decidir:** apagar esse
+  ponto de restauro (`git update-ref -d refs/agents/a6076172-86d6-4358-9193-3f71f2fedfc6/checkpoints/turn/0`).
+- A 1.5.0 da loja levava o grupo "Developer settings" (`traits/dev`, `developerEnabled`),
+  porque foi exportada com a configuração local.
+
+**Feito (pontos 1 a 4 e 12):**
+1. `sendMessage` envia primeiro e só depois grava. `rememberContact` e `countQuickMessage`
+   gravam com `storeMemory` (`try/catch`). Assim, com a memória cheia, nem a SMS nem a
+   chamada ficam bloqueadas. A chamada também gravava antes de ligar.
+2. O `.iq` da loja usa a configuração prod completa do projeto original (`dist/prod`,
+   `prod-lm`, `versioning/prod`): sem logs, sem `testDebug`, sem funções de teste e sem as
+   definições de programador. Verificado no pacote: ID `15e9d7bf…` (o da loja do Appleton
+   Comms), e o `developerEnabled` desapareceu das definições.
+3. A memória guarda a ordem de uso (`[ação, texto, ordem]`) e, acima de 30, sai o contacto
+   usado há mais tempo.
+4. A chave da memória são os últimos 9 dígitos do número. As entradas da 1.5.0 (número
+   tal como vinha) continuam a ser lidas e passam à chave nova quando o contacto é usado.
+12. `WatchApp/Scripts/build-instinct.sh`: compila a partir da cópia de trabalho.
+    - `.prg`: `build-instinct.sh saída.prg`
+    - testes: `build-instinct.sh saída.prg test`, depois `monkeydo … /t`
+    - `.iq`: `build-instinct.sh saída.iq`
+
+    A chave vem de `DEVELOPER_KEY` ou de `Desktop/Garmin/developer_key`.
+
+**Testado:** 10/10 testes unitários no simulador, incluindo 3 novos (formatos de número, sai o
+usado há mais tempo, entradas da 1.5.0).
+
+**Ficheiros:** `Desktop/Garmin/Releases/AppletonComms/v1.5.1/` (`.iq` para a loja e `.prg`
+para instalar por cabo).
+
+**Falta no relógio:** os testes da 1.5.0 que ainda faltavam, mais "Repetir" a partir dos
+recentes de um contacto que está nos favoritos. Depois, a tag `v1.5.1`.

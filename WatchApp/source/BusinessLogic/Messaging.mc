@@ -87,15 +87,8 @@ function sendMessage(phone as Phone, text as Lang.String, quickIndex as Lang.Num
         return;
     }
     if (debug) { _3(L_MESSAGING, "send", number); }
-    // Remember it for "Repetir" (not a location: it would be stale) and for the quick messages order.
     var action = currentAction;
     currentAction = null;
-    if (action != null) {
-        rememberContact(number, action, action == ContactAction_location ? null : text);
-    }
-    if (quickIndex != null) {
-        countQuickMessage(text);
-    }
     var msg = {
         cmdK => Cmd_sendSms,
         SmsArgsK_number => number,
@@ -110,6 +103,14 @@ function sendMessage(phone as Phone, text as Lang.String, quickIndex as Lang.Num
     pendingSmsId = requestId;
     pendingStatusView = statusView;
     Req.transmitWithRetry("sms", msg, new SendMessageListener(statusView));
+    // Only after sending: remember it for "Repetir" (not a location: it would be stale) and for
+    // the quick messages order. These never stop a message (see storeMemory).
+    if (action != null) {
+        rememberContact(number, action, action == ContactAction_location ? null : text);
+    }
+    if (quickIndex != null) {
+        countQuickMessage(text);
+    }
 }
 
 // The message waiting for its result from the phone.
@@ -201,7 +202,9 @@ class SendMessageListener extends Communications.ConnectionListener {
 // MARK: Contact actions
 
 // What was last done with each contact, so the actions menu can offer it first:
-// number -> [action, last message text or null].
+// key -> [action, last message text or null, use order]. The key is the number's last 9 digits
+// (memoryKey), so "+351 912 345 678" in favourites and "912345678" in recents are one contact.
+// Entries written by 1.5.0 have no use order and a raw number as key; they still work.
 const ContactMemory_valueKey = "msgC";
 const contactMemoryMaxCount = 30;
 // How often each quick message was sent: display text -> count.
@@ -224,16 +227,59 @@ function loadStoredDictionary(key as Lang.String) as Lang.Dictionary {
     return {} as Lang.Dictionary;
 }
 
-// [action, text] remembered for [number], or null.
+// The last 9 digits of [number] (all of them if fewer; the number itself if it has none).
+function memoryKey(number as Lang.String) as Lang.String {
+    var chars = number.toCharArray();
+    var digits = "";
+    for (var i = 0; i < chars.size(); i++) {
+        if (chars[i] >= '0' && chars[i] <= '9') {
+            digits += chars[i].toString();
+        }
+    }
+    if (digits.length() == 0) {
+        return number;
+    }
+    return digits.length() > 9 ? digits.substring(digits.length() - 9, null) as Lang.String : digits;
+}
+
+// The stored entry for [number]: by its key, or by the raw number (1.5.0 entries).
+function memoryEntry(memory as Lang.Dictionary, number as Lang.String) as Lang.Array or Null {
+    var entry = memory[memoryKey(number)];
+    if (!(entry instanceof Lang.Array)) {
+        entry = memory[number];
+    }
+    if (entry instanceof Lang.Array && (entry as Lang.Array).size() >= 2) {
+        return entry as Lang.Array;
+    }
+    return null;
+}
+
+// [action, text, ...] remembered for [number], or null.
 function contactMemory(number as Lang.String or Null) as Lang.Array or Null {
     if (number == null) {
         return null;
     }
-    var entry = loadStoredDictionary(ContactMemory_valueKey)[number];
-    if (entry instanceof Lang.Array && (entry as Lang.Array).size() == 2) {
-        return entry as Lang.Array;
+    return memoryEntry(loadStoredDictionary(ContactMemory_valueKey), number);
+}
+
+// Use order of a stored entry (0 for 1.5.0 entries, which count as the oldest).
+function memoryOrder(entry as Lang.Object or Null) as Lang.Number {
+    if (entry instanceof Lang.Array && (entry as Lang.Array).size() >= 3 && (entry as Lang.Array)[2] instanceof Lang.Number) {
+        return (entry as Lang.Array)[2] as Lang.Number;
     }
-    return null;
+    return 0;
+}
+
+// Storage.setValue that never throws: with the watch storage full, remembering a contact must
+// not stop a call or a message. Returns false if nothing was stored.
+function storeMemory(key as Lang.String, value as Storage.ValueType) as Lang.Boolean {
+    try {
+        Storage.setValue(key, value);
+        return true;
+    } catch (e) {
+        if (debug) { _3(L_MESSAGING, "storeFailed", key); }
+        return false;
+    }
 }
 
 // Remembers [action] for [number]; [text] replaces the last message unless it is null.
@@ -242,15 +288,33 @@ function rememberContact(number as Lang.String or Null, action as Lang.Number, t
         return;
     }
     var memory = loadStoredDictionary(ContactMemory_valueKey);
-    var old = contactMemory(number);
+    var key = memoryKey(number);
+    var old = memoryEntry(memory, number);
     if (text == null && old != null) {
         text = old[1] as Lang.String or Null;
     }
-    if (old == null && memory.size() >= contactMemoryMaxCount) {
-        memory.remove(memory.keys()[0]);
+    memory.remove(number);      // a 1.5.0 entry moves to its key
+    // Over the limit, the contact used longest ago goes (not an arbitrary one).
+    var keys = memory.keys();
+    var newest = 0;
+    var oldestKey = null as Lang.Object or Null;
+    var oldestOrder = 0;
+    for (var i = 0; i < keys.size(); i++) {
+        var k = keys[i] as Lang.Object;
+        var order = memoryOrder(memory[k] as Lang.Object or Null);
+        if (order > newest) {
+            newest = order;
+        }
+        if (!k.equals(key) && (oldestKey == null || order < oldestOrder)) {
+            oldestKey = k;
+            oldestOrder = order;
+        }
     }
-    memory[number] = [action, text];
-    Storage.setValue(ContactMemory_valueKey, memory as Storage.ValueType);
+    if ((memory[key] as Lang.Object or Null) == null && memory.size() >= contactMemoryMaxCount && oldestKey != null) {
+        memory.remove(oldestKey);
+    }
+    memory[key] = [action, text, newest + 1];
+    storeMemory(ContactMemory_valueKey, memory as Storage.ValueType);
 }
 
 // Counts a sent quick message; entries of messages no longer in the list are dropped.
@@ -266,7 +330,7 @@ function countQuickMessage(text as Lang.String) as Void {
     }
     var current = counts[text];
     counts[text] = (current instanceof Lang.Number ? current as Lang.Number : 0) + 1;
-    Storage.setValue(QuickUsage_valueKey, counts as Storage.ValueType);
+    storeMemory(QuickUsage_valueKey, counts as Storage.ValueType);
 }
 
 // Indexes of [messages], most sent first (ties keep the phone's order).

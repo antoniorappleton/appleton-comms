@@ -94,6 +94,49 @@ function contactMemoryIgnoresNullNumber(logger as Test.Logger) as Lang.Boolean {
     return Storage.getValue(Messaging.ContactMemory_valueKey) == null && Messaging.contactMemory(null) == null;
 }
 
+(:test)
+function contactMemorySharesNumberFormats(logger as Test.Logger) as Lang.Boolean {
+    resetMessagingStorage();
+    // favourites give "+351 912 345 678", recents "912345678": one contact for "Repetir"
+    Messaging.rememberContact("+351 912 345 678", Messaging.ContactAction_quick, "Ok");
+    var m = Messaging.contactMemory("912345678");
+    var memory = Storage.getValue(Messaging.ContactMemory_valueKey) as Lang.Dictionary;
+    logger.debug("memory " + memory);
+    return m != null && "Ok".equals((m as Lang.Array)[1] as Lang.String) && memory.size() == 1
+        && "912345678".equals(Messaging.memoryKey("00351-912-345-678"));
+}
+
+(:test)
+function contactMemoryDropsLeastRecentlyUsed(logger as Test.Logger) as Lang.Boolean {
+    resetMessagingStorage();
+    for (var i = 0; i < Messaging.contactMemoryMaxCount; i++) {
+        Messaging.rememberContact("91000" + (1000 + i), Messaging.ContactAction_write, "t" + i);
+    }
+    // the first contact is used again, so the second one is now the oldest
+    Messaging.rememberContact("910001000", Messaging.ContactAction_call, null);
+    Messaging.rememberContact("919999999", Messaging.ContactAction_write, "novo");
+    var memory = Storage.getValue(Messaging.ContactMemory_valueKey) as Lang.Dictionary;
+    logger.debug("size " + memory.size());
+    return memory.size() == Messaging.contactMemoryMaxCount
+        && Messaging.contactMemory("910001000") != null
+        && Messaging.contactMemory("910001001") == null
+        && Messaging.contactMemory("919999999") != null;
+}
+
+(:test)
+function contactMemoryReadsOldEntries(logger as Test.Logger) as Lang.Boolean {
+    resetMessagingStorage();
+    // as 1.5.0 stored it: the raw number as key, no use order
+    Storage.setValue(Messaging.ContactMemory_valueKey, { "+351910000009" => [Messaging.ContactAction_quick, "Antiga"] } as Lang.Dictionary<Application.Storage.KeyType, Application.Storage.ValueType>);
+    var before = Messaging.contactMemory("+351910000009");
+    Messaging.rememberContact("+351910000009", Messaging.ContactAction_call, null);
+    var memory = Storage.getValue(Messaging.ContactMemory_valueKey) as Lang.Dictionary;
+    var after = Messaging.contactMemory("910000009") as Lang.Array;
+    logger.debug("memory " + memory);
+    return before != null && memory.size() == 1 && (memory["910000009"] as Lang.Object or Null) != null
+        && "Antiga".equals(after[1] as Lang.String) && (after[0] as Lang.Number) == Messaging.ContactAction_call;
+}
+
 // Not a check: leaves sample data for looking at the screens in the simulator.
 (:test)
 function seedUiData(logger as Test.Logger) as Lang.Boolean {

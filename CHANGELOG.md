@@ -7,6 +7,7 @@ keeps its last version.
 
 | Release | Date | Watch app | Android app | Tag |
 |---|---|---|---|---|
+| 1.5.1 | 2026-12-16 | 1.5.1 | 1.3.0 | (after the device test) |
 | 1.5.0 | 2026-12-06 | 1.5.0 | 1.3.0 | `v1.5.0` |
 | 1.3.1 | 2026-11-27 | 1.3.1 | 1.3.0 | `v1.3.1` |
 | 1.2.0 | 2026-11-23 | 1.2.0 | 1.1.0 | `v1.2.0` |
@@ -16,6 +17,20 @@ keeps its last version.
 The Android version is set in `AndroidApp/app/version.properties`. The watch
 version appears only in the names of the exported files
 (`AppletonComms-X.Y.Z.iq`), because Connect IQ manifests have no version field.
+
+## 1.5.1: safer sending and a clean store build (watch only)
+
+- A message (or a call) is sent first; the contact memory and the quick
+  message counts are written after it, and a full watch storage no longer
+  stops either of them.
+- The contact memory drops the contact used longest ago, not an arbitrary one.
+- The same contact in two number formats ("+351 912 ..." in favourites,
+  "912..." in recents) is one contact for "Repetir". Entries from 1.5.0 still
+  work and move to the new key when used.
+- The store package is built with the original project's prod configuration:
+  no logging, no test helpers and no developer settings group (1.5.0 still
+  showed it). `WatchApp/Scripts/build-instinct.sh` builds the .prg, the unit
+  tests and the .iq.
 
 ## 1.5.0: fewer clicks, and a polished Portuguese UI (watch only)
 
